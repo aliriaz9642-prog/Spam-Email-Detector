@@ -1,0 +1,23 @@
+# Core Dependencies
+fastapi
+uvicorn
+jinja2
+python-multipart
+pyyaml
+joblib
+
+# Data & ML
+pandas
+numpy
+scikit-learn
+nltk
+spacy
+xgboost
+lightgbm
+imblearn
+beautifulsoup4
+
+# Visualization
+matplotlib
+seaborn
+wordcloud

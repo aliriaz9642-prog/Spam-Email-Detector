@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpamShield AI | Intelligent Detection</title>
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --accent-primary: #6366f1;
+      /* Indigo */
+      --accent-secondary: #a855f7;
+      /* Purple */
+      --danger: #ff4d4d;
+      --success: #00f2fe;
+      --font-main: 'Outfit', sans-serif;
+      --glass-blur: 16px;
+    }
+
+    body.light-mode {
+      --bg: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --card-border: rgba(0, 0, 0, 0.05);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --accent-primary: #4f46e5;
+      --accent-secondary: #9333ea;
+      --danger: #ef4444;
+      --success: #059669;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Particle Background Layer */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      /* Crucial: clicks pass through to UI */
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    /* Animated Background Orbs */
+    .bg-orbs {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      filter: blur(80px);
+      opacity: 0.4;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      animation: float 20s infinite alternate cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--accent-primary);
+      top: -100px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--accent-secondary);
+      bottom: -150px;
+      right: -100px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(100px, 50px) scale(1.1);
+      }
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeInDown 0.8s ease-out;
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo-group {
+      perspective: 1000px;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-group:hover {
+      transform: scale(1.1) rotateX(10deg);
+    }
+
+    .logo-group h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--success));
+      background-size: 200% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -2px;
+      margin: 0;
+      animation: shine 3s linear infinite, glow 2s ease-in-out infinite alternate;
+      text-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+      position: relative;
+    }
+
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    @keyframes glow {
+      from {
+        filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.5));
+      }
+
+      to {
+        filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.8));
+      }
+    }
+
+    .logo-group p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-top: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .theme-switch {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px;
+      border-radius: 100px;
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease-out both;
+    }
+
+    .glass-card:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h2::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: var(--accent-primary);
+      border-radius: 4px;
+    }
+
+    /* Textarea Enhancement */
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      background: rgba(0, 0, 0, 0.1);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 1.05rem;
+      resize: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-primary);
+      background: rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Cyberpunk Button */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border: none;
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: scale(1.05) translateY(-3px);
+      box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Results Section */
+    #result-area {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid var(--card-border);
+      display: none;
+      animation: revealResult 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      padding: 8px 24px;
+      border-radius: 100px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 0.9rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .badge.spam {
+      background: var(--danger);
+      color: white;
+      box-shadow: 0 0 20px rgba(255, 77, 77, 0.3);
+    }
+
+    .badge.ham {
+      background: var(--success);
+      color: #0a0c10;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+    }
+
+    .confidence-meter {
+      margin-top: 10px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .meter-bg {
+      height: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 100px;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* History Table */
+    .history-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+    }
+
+    .history-table th {
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 0 20px 10px;
+      font-size: 0.9rem;
+    }
+
+    .history-table tr td {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .history-table tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+      transform: scale(1.01);
+      cursor: default;
+    }
+
+    .history-table tr td:first-child {
+      border-radius: 12px 0 0 12px;
+    }
+
+    .history-table tr td:last-child {
+      border-radius: 0 12px 12px 0;
+    }
+
+    .snippet {
+      color: var(--text-primary);
+      max-width: 400px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-label {
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .hist-label.spam {
+      color: var(--danger);
+    }
+
+    .hist-label.ham {
+      color: var(--success);
+    }
+
+    /* Control Toggle */
+    .theme-switch {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px;
+      border-radius: 100px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .theme-btn.active {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    /* Loader */
+    .loader {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes revealResult {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0);
+      }
+
+      80% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .glass-card {
+        padding: 24px;
+      }
+
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Particle Background Layer -->
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header>
+    <div class="header-content">
+      <div class="logo-group">
+        <h1>SpamShield AI</h1>
+        <p>Advanced Neural Classification System</p>
+      </div>
+    </div>
+    <div class="theme-switch">
+      <button class="theme-btn active" id="dark-mode-btn" title="Dark Mode">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+        </svg>
+      </button>
+      <button class="theme-btn" id="light-mode-btn" title="Light Mode">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd"
+            d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+            clip-rule="evenodd"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Main Analysis Card -->
+    <section class="glass-card">
+      <h2>Analyze Payload</h2>
+      <div class="input-wrapper">
+        <textarea id="email-input"
+          placeholder="Paste email headers or body content here for real-time analysis..."></textarea>
+      </div>
+      <div style="display: flex; align-items: center; gap: 20px">
+        <button id="analyze-btn" class="btn-primary">
+          <span>Analyze Content</span>
+          <div class="loader" id="spinner"></div>
+        </button>
+      </div>
+
+      <!-- Result Section -->
+      <div id="result-area">
+        <div class="result-header">
+          <h3>Classification Result</h3>
+          <span id="result-badge" class="badge"></span>
+        </div>
+        <div class="confidence-meter">
+          <div class="meter-label">
+            <span>Detection Confidence</span>
+            <span id="confidence-text">0%</span>
+          </div>
+          <div class="meter-bg">
+            <div class="meter-fill" id="confidence-bar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Section -->
+    <section class="glass-card">
+      <h2>Classification History</h2>
+      <div style="overflow-x: auto;">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Snippet Content</th>
+              <th>Classification</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Particle System - Interactive Dots
+     */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let mouse = { x: -100, y: -100 };
+
+    function initParticles() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+      const count = Math.min(window.innerWidth / 10, 150);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 3 + 1,
+          speedX: Math.random() * 2 - 1,
+          speedY: Math.random() * 2 - 1,
+          opacity: Math.random() * 0.4 + 0.1
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+      const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-secondary').trim();
+
+      particles.forEach(p => {
+        // Movement
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        // Boundary Wrap
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        // Mouse Interactivity
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 200) {
+          // Line to mouse
+          ctx.beginPath();
+          ctx.strokeStyle = index % 2 === 0 ? accentColor : secondaryColor;
+          ctx.lineWidth = (1 - dist / 200) * 0.8;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+
+          // Slight attraction
+          p.x += dx * 0.02;
+          p.y += dy * 0.02;
+        }
+
+        // Core dot
+        ctx.fillStyle = accentColor;
+        ctx.globalAlpha = p.opacity;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    window.addEventListener('resize', initParticles);
+    initParticles();
+
+    // Fixed: index was missing in the loop in previous logic
+    function animateWithIndex() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const style = getComputedStyle(document.documentElement);
+      const accentColor = style.getPropertyValue('--accent-primary').trim();
+      const secondaryColor = style.getPropertyValue('--accent-secondary').trim();
+
+      particles.forEach((p, i) => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 180) {
+          ctx.beginPath();
+          ctx.strokeStyle = i % 2 === 0 ? accentColor : secondaryColor;
+          ctx.globalAlpha = (1 - dist / 180) * 0.4;
+          ctx.lineWidth = 1;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = i % 3 === 0 ? secondaryColor : accentColor;
+        ctx.globalAlpha = p.opacity;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(animateWithIndex);
+    }
+    animateWithIndex();
+
+    /**
+     * Core Application Logic
+     */
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const spinner = document.getElementById("spinner");
+    const input = document.getElementById("email-input");
+    const resultArea = document.getElementById("result-area");
+    const resultBadge = document.getElementById("result-badge");
+    const confidenceText = document.getElementById("confidence-text");
+    const confidenceBar = document.getElementById("confidence-bar");
+    const historyBody = document.querySelector("#history-table tbody");
+
+    const darkModeBtn = document.getElementById("dark-mode-btn");
+    const lightModeBtn = document.getElementById("light-mode-btn");
+
+    let history = JSON.parse(localStorage.getItem('spamshield_history') || '[]');
+
+    function renderHistory() {
+      historyBody.innerHTML = history.length === 0
+        ? '<tr><td colspan="3" style="text-align:center; color:var(--text-secondary)">No analysis history yet</td></tr>'
+        : "";
+
+      history.forEach((item, index) => {
+        const row = document.createElement("tr");
+        row.style.animation = `fadeInUp 0.5s ease-out forwards ${index * 0.1}s`;
+        row.style.opacity = "0";
+        row.innerHTML = `
+            <td><div class="snippet">${item.snippet}</div></td>
+            <td><span class="hist-label ${item.label}">${item.label.toUpperCase()}</span></td>
+            <td>${(item.confidence * 100).toFixed(1)}%</td>
+          `;
+        historyBody.appendChild(row);
+      });
+    }
+
+    function updateHistory(entry) {
+      history.unshift(entry);
+      history = history.slice(0, 10);
+      localStorage.setItem('spamshield_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    async function analyzeEmail() {
+      const text = input.value.trim();
+      if (!text) return;
+      analyzeBtn.disabled = true;
+      spinner.style.display = "block";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Neural engine error");
+
+        resultArea.style.display = "block";
+        resultBadge.textContent = data.label;
+        resultBadge.className = `badge ${data.label}`;
+
+        const confValue = (data.confidence * 100).toFixed(1);
+        confidenceText.textContent = `${confValue}%`;
+
+        setTimeout(() => {
+          confidenceBar.style.width = `${confValue}%`;
+        }, 50);
+
+        updateHistory({
+          snippet: text.length > 50 ? text.slice(0, 50) + "..." : text,
+          label: data.label,
+          confidence: data.confidence,
+        });
+
+      } catch (err) {
+        alert("System Error: " + err.message);
+      } finally {
+        spinner.style.display = "none";
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    darkModeBtn.addEventListener("click", () => {
+      document.body.classList.remove("light-mode");
+      darkModeBtn.classList.add("active");
+      lightModeBtn.classList.remove("active");
+    });
+
+    lightModeBtn.addEventListener("click", () => {
+      document.body.classList.add("light-mode");
+      lightModeBtn.classList.add("active");
+      darkModeBtn.classList.remove("active");
+    });
+
+    analyzeBtn.addEventListener("click", analyzeEmail);
+    renderHistory();
+  </script>
+</body>
+
+</html>
